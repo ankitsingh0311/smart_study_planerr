@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Study Planner</title>
+    <!-- Font Awesome for professional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f2e;
+            --bg-card-hover: #1f2537;
+            --bg-sidebar: #0d1117;
+            --border: #1e293b;
+            --border-light: #263348;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --accent-gradient-2: linear-gradient(135deg, #6366f1, #06b6d4);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.12);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.12);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --info: #3b82f6;
+            --info-bg: rgba(59, 130, 246, 0.12);
+            --purple: #8b5cf6;
+            --purple-bg: rgba(139, 92, 246, 0.12);
+            --teal: #14b8a6;
+            --teal-bg: rgba(20, 184, 166, 0.12);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 30px var(--accent-glow);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ─── SIDEBAR ─────────────────────── */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transition: transform var(--transition);
+        }
+
+        .sidebar-logo {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .sidebar-logo .logo-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .sidebar-logo .logo-text span {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+            position: relative;
+        }
+
+        .sidebar-nav a i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--accent-light);
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        .sidebar-nav a .badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-footer .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+
+        .sidebar-footer .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sidebar-footer .user-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-footer .user-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-footer .logout-btn {
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            transition: all var(--transition);
+            text-decoration: none;
+        }
+
+        .sidebar-footer .logout-btn:hover {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        /* ─── MAIN CONTENT ───────────────── */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 28px 32px;
+            background: var(--bg-primary);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .page-header .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        .page-header .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ─── BUTTONS ────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            text-decoration: none;
+            font-family: var(--font);
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-light);
+            border: 1.5px solid var(--accent);
+        }
+
+        .btn-outline:hover {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        .btn-lg {
+            padding: 13px 24px;
+            font-size: 0.95rem;
+            border-radius: var(--radius);
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ─── CARDS ──────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card:hover {
+            border-color: var(--border-light);
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .card-glow {
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.08);
+        }
+
+        /* ─── STAT CARDS ────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.accent {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-light);
+        }
+
+        .stat-icon.success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .stat-icon.warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .stat-icon.purple {
+            background: var(--purple-bg);
+            color: var(--purple);
+        }
+
+        .stat-icon.teal {
+            background: var(--teal-bg);
+            color: var(--teal);
+        }
+
+        .stat-info .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--text-primary);
+        }
+
+        .stat-info .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        /* ─── GRID LAYOUTS ──────────────── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        /* ─── TABLE ─────────────────────── */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        table thead {
+            background: var(--bg-card);
+        }
+
+        table th {
+            padding: 13px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        table tbody tr {
+            transition: background var(--transition);
+        }
+
+        table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ─── BADGES ────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .badge-easy {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge-medium {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .badge-hard {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: var(--info-bg);
+            color: var(--info);
+        }
+
+        .badge-purple {
+            background: var(--purple-bg);
+            color: var(--purple);
+        }
+
+        /* ─── PROGRESS BAR ──────────────── */
+        .progress-bar-wrap {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.6s ease;
+            background: var(--accent-gradient);
+        }
+
+        .progress-bar-fill.success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+
+        .progress-bar-fill.warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+
+        .progress-bar-fill.danger {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+        }
+
+        /* ─── POMODORO TIMER ────────────── */
+        .pomodoro-container {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .timer-display {
+            font-family: var(--font-mono);
+            font-size: 5rem;
+            font-weight: 700;
+            letter-spacing: -2px;
+            color: var(--text-primary);
+            margin: 16px 0;
+            text-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .timer-mode-btns {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .timer-mode-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: all var(--transition);
+        }
+
+        .timer-mode-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+        /* ─── STREAK DISPLAY ────────────── */
+        .streak-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .streak-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: all var(--transition);
+        }
+
+        .streak-dot.active {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .streak-dot.today {
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px var(--accent-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 22px var(--accent-glow), 0 0 40px rgba(99, 102, 241, 0.2);
+            }
+        }
+
+        /* ─── FORMS ─────────────────────── */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            letter-spacing: -0.2px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: var(--font);
+            transition: all var(--transition);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        /* ─── ALERTS ────────────────────── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .alert-info {
+            background: var(--info-bg);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+        }
+
+        /* ─── MODAL ─────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 28px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        /* ─── TOAST ─────────────────────── */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            z-index: 300;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.35s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 0.88rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ─── RESPONSIVE ────────────────── */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 16px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .timer-display {
+                font-size: 3.5rem;
+            }
+
+            .mobile-menu-btn {
+                display: block !important;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 150;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* ─── SCROLLBAR ─────────────────── */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ─── MISC ──────────────────────── */
+        .text-muted {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .text-accent {
+            color: var(--accent-light);
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+
+        .text-warning {
+            color: var(--warning);
+        }
+
+        .text-danger {
+            color: var(--danger);
+        }
+
+        .mt-2 {
+            margin-top: 8px;
+        }
+
+        .mt-3 {
+            margin-top: 12px;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .mb-3 {
+            margin-bottom: 12px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- ═══════════ SIDEBAR ═══════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-brain"></i></div>
+            <div class="logo-text">StudyPlanner<span>AI-Powered</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="active" data-page="dashboard">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="#subjects" data-page="subjects">
+                <i class="fas fa-book"></i> My Subjects
+            </a>
+            <a href="#study-plan" data-page="study-plan">
+                <i class="fas fa-calendar-alt"></i> Study Plan
+                <span class="badge">AI</span>
+            </a>
+            <a href="#log-study" data-page="log-study">
+                <i class="fas fa-clock"></i> Log Study
+            </a>
+            <a href="#progress" data-page="progress">
+                <i class="fas fa-chart-line"></i> Progress
+            </a>
+            <a href="#pomodoro" data-page="pomodoro">
+                <i class="fas fa-hourglass-half"></i> Pomodoro
+            </a>
+            <a href="#reports" data-page="reports">
+                <i class="fas fa-file-alt"></i> Reports
+            </a>
+            <a href="#profile" data-page="profile">
+                <i class="fas fa-user-cog"></i> Profile
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="avatar" id="sidebarAvatar">S</div>
+            <div class="user-info">
+                <div class="user-name" id="sidebarName">Student</div>
+                <div class="user-role">Study Pro</div>
+            </div>
+            <a href="#" class="logout-btn" title="Logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══════════ MAIN CONTENT ═══════════ -->
+    <main class="main-content" id="mainContent">
+        <!-- Dynamically loaded pages go here -->
+    </main>
+
+    <!-- ═══════════ MODAL OVERLAY ═══════════ -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <!-- ═══════════ TOAST CONTAINER ═══════════ -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // ─────────────────────────────────────
+        //  AI SMART STUDY PLANNER - Full App
+        // ─────────────────────────────────────
+
+        // ============ DATA STORE ============
+        const store = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('sp_users') || '[]'),
+            subjects: JSON.parse(localStorage.getItem('sp_subjects') || '[]'),
+            studyLogs: JSON.parse(localStorage.getItem('sp_logs') || '[]'),
+            reminders: JSON.parse(localStorage.getItem('sp_reminders') || '[]'),
+            streakData: JSON.parse(localStorage.getItem('sp_streaks') || '{}'),
+            currentPage: 'dashboard',
+        };
+
+        function saveData() {
+            localStorage.setItem('sp_users', JSON.stringify(store.users));
+            localStorage.setItem('sp_subjects', JSON.stringify(store.subjects));
+            localStorage.setItem('sp_logs', JSON.stringify(store.studyLogs));
+            localStorage.setItem('sp_reminders', JSON.stringify(store.reminders));
+            localStorage.setItem('sp_streaks', JSON.stringify(store.streakData));
+        }
+
+        // ============ NAVIGATION ============
+        function navigate(page) {
+            store.currentPage = page;
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            const link = document.querySelector(`[data-page="${page}"]`);
+            if (link) link.classList.add('active');
+            renderPage(page);
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ============ TOAST ============
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icons = {
+                info: 'fa-circle-info', success: 'fa-circle-check', warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark'
+            };
+            const colors = {
+                info: 'var(--info)', success: 'var(--success)', warning: 'var(--warning)',
+                error: 'var(--danger)'
+            };
+            toast.innerHTML =
+                `<i class="fas ${icons[type] || icons.info}" style="color:${colors[type] || colors.info}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+            }, 2800);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        // ============ AUTH ============
+        function checkAuth() {
+            const loggedIn = sessionStorage.getItem('sp_logged_in');
+            if (loggedIn) {
+                store.currentUser = store.users.find(u => u.email === loggedIn);
+            }
+            if (!store.currentUser) {
+                renderAuthPage('login');
+            } else {
+                updateSidebarUser();
+                renderPage(store.currentPage);
+            }
+        }
+
+        function updateSidebarUser() {
+            if (!store.currentUser) return;
+            document.getElementById('sidebarName').textContent = store.currentUser.name;
+            document.getElementById('sidebarAvatar').textContent = store.currentUser.name.charAt(0).toUpperCase();
+        }
+
+        function handleRegister(name, email, password) {
+            if (store.users.find(u => u.email === email)) {
+                showToast('Email already registered!', 'warning');
+                return false;
+            }
+            const user = { name, email, password, createdAt: new Date().toISOString() };
+            store.users.push(user);
+            saveData();
+            store.currentUser = user;
+            sessionStorage.setItem('sp_logged_in', email);
+            updateSidebarUser();
+            showToast('Welcome, ' + name + '! 🎉', 'success');
+            navigate('dashboard');
+            return true;
+        }
+
+        function handleLogin(email, password) {
+            const user = store.users.find(u => u.email === email && u.password === password);
+            if (!user) {
+                showToast('Invalid email or password!', 'error');
+                return false;
+            }
+            store.currentUser = user;
+            sessionStorage.setItem('sp_logged_in', email);
+            updateSidebarUser();
+            showToast('Welcome back, ' + user.name + '! 👋', 'success');
+            navigate('dashboard');
+            return true;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('sp_logged_in');
+            store.currentUser = null;
+            navigate('login');
+            renderAuthPage('login');
+            showToast('Logged out successfully.', 'info');
+        }
+
+        // ============ AI ENGINE ============
+        function calculateDifficultyScore(subject) {
+            const completed = subject.completedUnits || 0;
+            const total = subject.totalUnits || 1;
+            const progress = completed / total;
+            const weakFactor = (subject.weakAreas || 0) / Math.max(total, 1);
+            const daysToExam = subject.examDate ? Math.max(0, Math.ceil((new Date(subject.examDate) - new Date()) / (
+                1000 * 60 * 60 * 24))) : 30;
+            const urgencyFactor = Math.max(0, 1 - daysToExam / 60);
+            let score = (1 - progress) * 40 + weakFactor * 35 + urgencyFactor * 25;
+            score = Math.round(Math.min(100, Math.max(10, score)));
+            if (score <= 35) return { score, level: 'Easy', color: 'success' };
+            if (score <= 65) return { score, level: 'Medium', color: 'warning' };
+            return { score, level: 'Hard', color: 'danger' };
+        }
+
+        function generateStudyPlan() {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            if (userSubjects.length === 0) return [];
+            const scored = userSubjects.map(s => ({
+                ...s,
+                ai: calculateDifficultyScore(s),
+            }));
+            scored.sort((a, b) => b.ai.score - a.ai.score);
+            const plan = [];
+            const today = new Date();
+            const hoursPerDay = 6;
+            let remainingHours = hoursPerDay;
+            const timeSlots = ['08:00 - 09:30', '10:00 - 11:30', '13:00 - 14:30', '15:00 - 16:30', '17:00 - 18:30',
+                '19:00 - 20:30'
+            ];
+            let slotIndex = 0;
+            for (const subject of scored) {
+                if (remainingHours <= 0 || slotIndex >= timeSlots.length) break;
+                const allocHours = Math.min(remainingHours, subject.ai.score > 60 ? 2 : 1.5);
+                const allocSlots = Math.max(1, Math.round(allocHours / 1.5));
+                for (let i = 0; i < allocSlots && slotIndex < timeSlots.length; i++) {
+                    plan.push({
+                        subject: subject.name,
+                        time: timeSlots[slotIndex],
+                        difficulty: subject.ai.level,
+                        difficultyColor: subject.ai.color,
+                        focusArea: subject.weakAreas > 0 ? 'Focus on weak areas' : 'Review & practice',
+                        duration: '90 min',
+                    });
+                    slotIndex++;
+                    remainingHours -= 1.5;
+                }
+            }
+            return plan;
+        }
+
+        function getAIRecommendations() {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            const recs = [];
+            for (const s of userSubjects) {
+                const ai = calculateDifficultyScore(s);
+                if (ai.score > 60) {
+                    recs.push({ subject: s.name, message: `⚠️ High priority! Only ${s.totalUnits - (s.completedUnits || 0)} units left. Exam in ${Math.ceil((new Date(s.examDate || Date.now() + 86400000) - new Date()) / (1000 * 60 * 60 * 24))} days.`, type: 'warning' });
+                } else if (ai.score < 35) {
+                    recs.push({
+                        subject: s.name,
+                        message: `✅ Doing great! Maintain consistency with light revision.`,
+                        type: 'success'
+                    });
+                }
+            }
+            if (userSubjects.length === 0) recs.push({
+                subject: 'General',
+                message: 'Add subjects to get personalized AI recommendations.', type: 'info'
+            });
+            return recs.slice(0, 5);
+        }
+
+        function getStreakData() {
+            const key = store.currentUser?.email;
+            if (!key) return { streak: 0, days: [] };
+            const data = store.streakData[key] || { dates: [] };
+            const dates = data.dates || [];
+            const today = new Date().toISOString().split('T')[0];
+            let streak = 0;
+            const sorted = [...new Set(dates)].sort().reverse();
+            for (let i = 0; i < sorted.length; i++) {
+                const expected = new Date();
+                expected.setDate(expected.getDate() - i);
+                if (sorted[i] === expected.toISOString().split('T')[0]) streak++;
+                else break;
+            }
+            const last7 = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const ds = d.toISOString().split('T')[0];
+                last7.push({
+                    date: ds, day: d.toLocaleDateString('en', { weekday: 'short' }), active: dates.includes(
+                        ds), isToday: ds === today
+                });
+            }
+            return { streak, days: last7 };
+        }
+
+        function logStudyAndUpdateStreak() {
+            const key = store.currentUser?.email;
+            if (!key) return;
+            const today = new Date().toISOString().split('T')[0];
+            if (!store.streakData[key]) store.streakData[key] = { dates: [] };
+            if (!store.streakData[key].dates.includes(today)) {
+                store.streakData[key].dates.push(today);
+                saveData();
+            }
+        }
+
+        // ============ RENDER PAGES ============
+        function renderPage(page) {
+            if (!store.currentUser && page !== 'login') {
+                renderAuthPage('login');
+                return;
+            }
+            const main = document.getElementById('mainContent');
+            switch (page) {
+                case 'dashboard':
+                    renderDashboard(main);
+                    break;
+                case 'subjects':
+                    renderSubjects(main);
+                    break;
+                case 'study-plan':
+                    renderStudyPlan(main);
+                    break;
+                case 'log-study':
+                    renderLogStudy(main);
+                    break;
+                case 'progress':
+                    renderProgress(main);
+                    break;
+                case 'pomodoro':
+                    renderPomodoro(main);
+                    break;
+                case 'reports':
+                    renderReports(main);
+                    break;
+                case 'profile':
+                    renderProfile(main);
+                    break;
+                default:
+                    renderDashboard(main);
+            }
+        }
+
+        function renderAuthPage(mode) {
+            const main = document.getElementById('mainContent');
+            const isLogin = mode === 'login';
+            main.innerHTML = `
+            <div style="max-width:440px;margin:60px auto;padding:20px;">
+              <div class="card card-glow" style="padding:36px 30px;">
+                <div style="text-align:center;margin-bottom:28px;">
+                  <div class="logo-icon" style="width:56px;height:56px;margin:0 auto 14px;font-size:26px;border-radius:14px;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:var(--shadow-glow);">
+                    <i class="fas fa-brain"></i>
+                  </div>
+                  <h2 style="font-size:1.5rem;font-weight:700;letter-spacing:-0.5px;">${isLogin ? 'Welcome Back' : 'Create Account'}</h2>
+                  <p class="text-muted">${isLogin ? 'Sign in to your study dashboard' : 'Start your smart study journey'}</p>
+                </div>
+                <form id="authForm" onsubmit="return false;">
+                  ${!isLogin ? `
+                  <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-input" id="regName" placeholder="John Doe" required>
+                  </div>` : ''}
+                  <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-input" id="authEmail" placeholder="you@example.com" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="form-input" id="authPassword" placeholder="••••••••" required minlength="4">
+                  </div>
+                  <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:8px;" onclick="submitAuth('${mode}')">
+                    ${isLogin ? 'Sign In' : 'Create Account'} <i class="fas fa-arrow-right"></i>
+                  </button>
+                </form>
+                <p style="text-align:center;margin-top:18px;font-size:0.85rem;color:var(--text-muted);">
+                  ${isLogin ? "Don't have an account? " : "Already have an account? "}
+                  <a href="#" style="color:var(--accent-light);font-weight:600;text-decoration:none;" onclick="renderAuthPage('${isLogin ? 'register' : 'login'}')">
+                    ${isLogin ? 'Register' : 'Sign In'}
+                  </a>
+                </p>
+              </div>
+            </div>`;
+        }
+
+        function submitAuth(mode) {
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+            if (!email || !password) { showToast('Please fill all fields.', 'warning'); return; }
+            if (mode === 'register') {
+                const name = document.getElementById('regName')?.value.trim();
+                if (!name) { showToast('Please enter your name.', 'warning'); return; }
+                handleRegister(name, email, password);
+            } else {
+                handleLogin(email, password);
+            }
+        }
+
+        // ─── DASHBOARD ─────────────────────
+        function renderDashboard(main) {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            const totalSubjects = userSubjects.length;
+            const totalCompleted = userSubjects.reduce((sum, s) => sum + (s.completedUnits || 0), 0);
+            const totalUnits = userSubjects.reduce((sum, s) => sum + (s.totalUnits || 0), 0);
+            const overallProgress = totalUnits > 0 ? Math.round((totalCompleted / totalUnits) * 100) : 0;
+            const logs = store.studyLogs.filter(l => l.userEmail === store.currentUser?.email);
+            const totalHours = logs.reduce((sum, l) => sum + (l.duration || 0), 0);
+            const todayLogs = logs.filter(l => l.date === new Date().toISOString().split('T')[0]);
+            const todayMinutes = todayLogs.reduce((sum, l) => sum + (l.duration || 0), 0);
+            const streak = getStreakData();
+            const recommendations = getAIRecommendations();
+            const planPreview = generateStudyPlan().slice(0, 4);
+
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header">
+                <div>
+                  <h1>📊 Dashboard</h1>
+                  <p class="subtitle">Welcome back, ${store.currentUser?.name || 'Student'}! Here's your study overview.</p>
+                </div>
+                <div class="header-actions">
+                  <button class="btn btn-primary" onclick="navigate('log-study')"><i class="fas fa-plus"></i> Log Study</button>
+                  <button class="btn btn-secondary" onclick="navigate('study-plan')"><i class="fas fa-magic"></i> AI Plan</button>
+                </div>
+              </div>
+
+              <!-- Stats Grid -->
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon accent"><i class="fas fa-book"></i></div><div class="stat-info"><div class="stat-value">${totalSubjects}</div><div class="stat-label">Total Subjects</div></div></div>
+                <div class="stat-card"><div class="stat-icon success"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="stat-value">${overallProgress}%</div><div class="stat-label">Overall Progress</div></div></div>
+                <div class="stat-card"><div class="stat-icon warning"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="stat-value">${totalHours.toFixed(1)}h</div><div class="stat-label">Total Study Time</div></div></div>
+                <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-fire"></i></div><div class="stat-info"><div class="stat-value">${streak.streak} 🔥</div><div class="stat-label">Day Streak</div></div></div>
+              </div>
+
+              <div class="grid-2">
+                <!-- Streak Tracker -->
+                <div class="card">
+                  <div class="card-header"><h3><i class="fas fa-fire text-warning"></i> Streak Tracker</h3><span class="badge badge-purple">${streak.streak} day streak!</span></div>
+                  <div class="streak-display" style="justify-content:center;padding:10px 0;">
+                    ${streak.days.map(d => `
+                      <div class="streak-dot ${d.active ? 'active' : ''} ${d.isToday ? 'today' : ''}" title="${d.day}: ${d.active ? 'Studied' : 'No activity'}">
+                        ${d.day.charAt(0)}
+                      </div>`).join('')}
+                  </div>
+                  <p class="text-muted" style="text-align:center;margin-top:8px;">Today: ${todayMinutes > 0 ? todayMinutes + ' min studied ✅' : 'No study logged yet'}</p>
+                </div>
+
+                <!-- Today's Plan Preview -->
+                <div class="card">
+                  <div class="card-header"><h3><i class="fas fa-calendar-day"></i> Today's AI Plan</h3><button class="btn btn-sm btn-outline" onclick="navigate('study-plan')">Full Plan</button></div>
+                  ${planPreview.length > 0 ? `
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                      ${planPreview.map(p => `
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-primary);border-radius:8px;">
+                          <span class="badge badge-${p.difficultyColor === 'success' ? 'easy' : p.difficultyColor === 'warning' ? 'medium' : 'hard'}">${p.difficulty}</span>
+                          <span style="font-weight:600;flex:1;">${p.subject}</span>
+                          <span style="color:var(--text-muted);font-size:0.8rem;">${p.time}</span>
+                        </div>`).join('')}
+                    </div>` : '<p class="text-muted" style="text-align:center;padding:20px;">Add subjects to generate your AI study plan!</p>'}
+                </div>
+              </div>
+
+              <!-- AI Recommendations -->
+              <div class="card card-glow">
+                <div class="card-header"><h3><i class="fas fa-robot text-accent"></i> AI Recommendations</h3></div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${recommendations.map(r => `
+                    <div class="alert alert-${r.type}">${r.message}</div>`).join('')}
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // ─── SUBJECTS ──────────────────────
+        function renderSubjects(main) {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header">
+                <div><h1>📚 My Subjects</h1><p class="subtitle">Manage your subjects and track progress.</p></div>
+                <button class="btn btn-primary" onclick="openSubjectModal()"><i class="fas fa-plus"></i> Add Subject</button>
+              </div>
+              ${userSubjects.length === 0 ? `
+                <div class="card" style="text-align:center;padding:50px;">
+                  <i class="fas fa-book-open" style="font-size:3rem;color:var(--text-muted);margin-bottom:16px;display:block;"></i>
+                  <h3>No subjects yet</h3>
+                  <p class="text-muted">Add your first subject to get started with AI-powered study planning.</p>
+                  <button class="btn btn-primary mt-3" onclick="openSubjectModal()"><i class="fas fa-plus"></i> Add Subject</button>
+                </div>` : `
+                <div class="table-container card">
+                  <table>
+                    <thead><tr><th>Subject</th><th>Difficulty</th><th>Progress</th><th>Exam Date</th><th>Weak Areas</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      ${userSubjects.map((s, i) => {
+                const ai = calculateDifficultyScore(s);
+                const progress = s.totalUnits > 0 ? Math.round((s.completedUnits / s.totalUnits) * 100) : 0;
+                const barColor = progress >= 70 ? 'success' : progress >= 35 ? 'warning' : 'danger';
+                return `
+                        <tr>
+                          <td><strong>${s.name}</strong></td>
+                          <td><span class="badge badge-${ai.color === 'success' ? 'easy' : ai.color === 'warning' ? 'medium' : 'hard'}">${ai.level} (${ai.score})</span></td>
+                          <td style="min-width:140px;">
+                            <div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:600;font-size:0.85rem;">${progress}%</span><span class="text-muted" style="font-size:0.7rem;">${s.completedUnits || 0}/${s.totalUnits || 0} units</span></div>
+                            <div class="progress-bar-wrap"><div class="progress-bar-fill ${barColor}" style="width:${progress}%;"></div></div>
+                          </td>
+                          <td>${s.examDate || 'Not set'}</td>
+                          <td>${s.weakAreas || 0} areas</td>
+                          <td>
+                            <button class="btn btn-sm btn-secondary" onclick="openSubjectModal(${i})" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSubject(${i})" title="Delete"><i class="fas fa-trash"></i></button>
+                          </td>
+                        </tr>`;
+            }).join('')}
+                    </tbody>
+                  </table>
+                </div>`}
+            </div>`;
+        }
+
+        function openSubjectModal(index = null) {
+            const isEdit = index !== null;
+            const subject = isEdit ? store.subjects.filter(s => s.userEmail === store.currentUser?.email)[index] :
+                null;
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2>${isEdit ? 'Edit Subject' : 'Add New Subject'}</h2>
+            <form onsubmit="return false;">
+              <div class="form-group"><label>Subject Name</label><input type="text" class="form-input" id="subjName" value="${subject?.name || ''}" placeholder="e.g., Mathematics" required></div>
+              <div class="form-group"><label>Total Units / Chapters</label><input type="number" class="form-input" id="subjTotal" value="${subject?.totalUnits || ''}" placeholder="10" min="1" required></div>
+              <div class="form-group"><label>Completed Units</label><input type="number" class="form-input" id="subjCompleted" value="${subject?.completedUnits || 0}" min="0"></div>
+              <div class="form-group"><label>Exam Date</label><input type="date" class="form-input" id="subjExam" value="${subject?.examDate || ''}"></div>
+              <div class="form-group"><label>Number of Weak Areas</label><input type="number" class="form-input" id="subjWeak" value="${subject?.weakAreas || 0}" min="0"></div>
+              <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" onclick="saveSubject(${isEdit ? index : -1})">
+                ${isEdit ? 'Update Subject' : 'Add Subject'} <i class="fas fa-save"></i>
+              </button>
+            </form>`;
+            overlay.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        function saveSubject(editIndex) {
+            const name = document.getElementById('subjName').value.trim();
+            const totalUnits = parseInt(document.getElementById('subjTotal').value) || 1;
+            const completedUnits = Math.min(parseInt(document.getElementById('subjCompleted').value) || 0, totalUnits);
+            const examDate = document.getElementById('subjExam').value;
+            const weakAreas = parseInt(document.getElementById('subjWeak').value) || 0;
+            if (!name) { showToast('Please enter subject name.', 'warning'); return; }
+            const subjectData = {
+                userEmail: store.currentUser.email, name, totalUnits, completedUnits, examDate,
+                weakAreas, updatedAt: new Date().toISOString()
+            };
+            if (editIndex >= 0) {
+                const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser.email);
+                const globalIndex = store.subjects.indexOf(userSubjects[editIndex]);
+                store.subjects[globalIndex] = { ...store.subjects[globalIndex], ...subjectData };
+            } else {
+                store.subjects.push(subjectData);
+            }
+            saveData();
+            closeModal();
+            renderPage('subjects');
+            showToast(editIndex >= 0 ? 'Subject updated!' : 'Subject added!', 'success');
+        }
+
+        function deleteSubject(index) {
+            if (!confirm('Delete this subject? This cannot be undone.')) return;
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser.email);
+            const globalIndex = store.subjects.indexOf(userSubjects[index]);
+            store.subjects.splice(globalIndex, 1);
+            saveData();
+            renderPage('subjects');
+            showToast('Subject deleted.', 'info');
+        }
+
+        // ─── STUDY PLAN ────────────────────
+        function renderStudyPlan(main) {
+            const plan = generateStudyPlan();
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header">
+                <div><h1>📅 AI Study Plan</h1><p class="subtitle">Personalized daily schedule based on subject difficulty, exam dates & weak areas.</p></div>
+                <button class="btn btn-primary" onclick="renderPage('study-plan')"><i class="fas fa-sync-alt"></i> Regenerate</button>
+              </div>
+              ${plan.length === 0 ? `
+                <div class="card" style="text-align:center;padding:50px;">
+                  <i class="fas fa-robot" style="font-size:3rem;color:var(--text-muted);margin-bottom:16px;display:block;"></i>
+                  <h3>No study plan available</h3>
+                  <p class="text-muted">Add subjects first so the AI can generate your personalized plan.</p>
+                  <button class="btn btn-primary mt-3" onclick="navigate('subjects')">Add Subjects</button>
+                </div>` : `
+                <div class="card card-glow">
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    ${plan.map((p, i) => `
+                      <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--bg-primary);border-radius:10px;border:1px solid var(--border);transition:all var(--transition);" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                        <span style="font-weight:700;color:var(--accent-light);font-size:1.1rem;min-width:28px;">#${i + 1}</span>
+                        <span class="badge badge-${p.difficultyColor === 'success' ? 'easy' : p.difficultyColor === 'warning' ? 'medium' : 'hard'}">${p.difficulty}</span>
+                        <div style="flex:1;"><strong>${p.subject}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${p.focusArea}</span></div>
+                        <span style="color:var(--text-muted);font-size:0.85rem;"><i class="far fa-clock"></i> ${p.time}</span>
+                        <span class="badge badge-info">${p.duration}</span>
+                      </div>`).join('')}
+                  </div>
+                </div>
+                <div class="alert alert-info mt-3"><i class="fas fa-lightbulb"></i> <strong>AI Tip:</strong> This plan prioritizes subjects with approaching exams and more weak areas. Adjust by updating subject details.</div>`}
+            </div>`;
+        }
+
+        // ─── LOG STUDY ─────────────────────
+        function renderLogStudy(main) {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            const logs = store.studyLogs.filter(l => l.userEmail === store.currentUser?.email).sort((a, b) => b.date
+                .localeCompare(a.date) || b.time.localeCompare(a.time));
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header">
+                <div><h1>⏱️ Log Study Session</h1><p class="subtitle">Record your study time to track progress & maintain your streak.</p></div>
+              </div>
+              <div class="grid-2">
+                <div class="card">
+                  <h3 style="margin-bottom:16px;">New Session</h3>
+                  <form onsubmit="return false;">
+                    <div class="form-group"><label>Subject</label>
+                      <select class="form-input" id="logSubject">
+                        <option value="">Select subject...</option>
+                        ${userSubjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="form-group"><label>Duration (minutes)</label><input type="number" class="form-input" id="logDuration" placeholder="e.g., 90" min="5" required></div>
+                    <div class="form-group"><label>Notes</label><textarea class="form-input" id="logNotes" rows="2" placeholder="What did you study?"></textarea></div>
+                    <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" onclick="logStudySession()">
+                      <i class="fas fa-save"></i> Save Session
+                    </button>
+                  </form>
+                </div>
+                <div class="card">
+                  <h3 style="margin-bottom:12px;">Recent Sessions</h3>
+                  ${logs.length === 0 ? '<p class="text-muted">No sessions logged yet.</p>' : `
+                    <div style="max-height:350px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+                      ${logs.slice(0, 15).map(l => `
+                        <div style="padding:10px 12px;background:var(--bg-primary);border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+                          <div><strong>${l.subject}</strong><br><span class="text-muted">${l.notes || 'No notes'}</span></div>
+                          <div style="text-align:right;"><span style="font-weight:600;">${l.duration} min</span><br><span class="text-muted">${l.date}</span></div>
+                        </div>`).join('')}
+                    </div>`}
+                </div>
+              </div>
+            </div>`;
+        }
+
+        function logStudySession() {
+            const subject = document.getElementById('logSubject').value;
+            const duration = parseInt(document.getElementById('logDuration').value);
+            const notes = document.getElementById('logNotes').value.trim();
+            if (!subject || !duration || duration < 1) { showToast('Please fill all required fields.', 'warning'); return; }
+            const now = new Date();
+            store.studyLogs.push({
+                userEmail: store.currentUser.email,
+                subject,
+                duration,
+                notes,
+                date: now.toISOString().split('T')[0],
+                time: now.toTimeString().split(' ')[0],
+                timestamp: now.toISOString(),
+            });
+            // Auto-update completed units
+            const subj = store.subjects.find(s => s.userEmail === store.currentUser.email && s.name === subject);
+            if (subj && subj.completedUnits < subj.totalUnits) {
+                subj.completedUnits = Math.min(subj.totalUnits, (subj.completedUnits || 0) + Math.ceil(duration / 60));
+            }
+            logStudyAndUpdateStreak();
+            saveData();
+            renderPage('log-study');
+            showToast(`Study session logged! 🔥 Streak updated.`, 'success');
+        }
+
+        // ─── PROGRESS ──────────────────────
+        function renderProgress(main) {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            const labels = userSubjects.map(s => s.name);
+            const progressData = userSubjects.map(s => s.totalUnits > 0 ? Math.round((s.completedUnits || 0) / s.totalUnits *
+                100) : 0);
+            const logs = store.studyLogs.filter(l => l.userEmail === store.currentUser?.email);
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const ds = d.toISOString().split('T')[0];
+                const dayLogs = logs.filter(l => l.date === ds);
+                last7Days.push({
+                    label: d.toLocaleDateString('en', { weekday: 'short' }), minutes: dayLogs.reduce((sum,
+                        l) => sum + l.duration, 0)
+                });
+            }
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header"><div><h1>📈 Progress Tracking</h1><p class="subtitle">Visual insights into your study performance.</p></div></div>
+              <div class="grid-2">
+                <div class="card"><h3 style="margin-bottom:12px;">Subject Progress</h3><canvas id="progressChart" height="250"></canvas></div>
+                <div class="card"><h3 style="margin-bottom:12px;">Daily Study Time (7 Days)</h3><canvas id="dailyChart" height="250"></canvas></div>
+              </div>
+              ${userSubjects.length > 0 ? `
+              <div class="card mt-3">
+                <h3 style="margin-bottom:12px;">Subject Breakdown</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  ${userSubjects.map(s => {
+                const pct = s.totalUnits > 0 ? Math.round((s.completedUnits || 0) / s.totalUnits * 100) : 0;
+                const color = pct >= 70 ? 'success' : pct >= 35 ? 'warning' : 'danger';
+                return `
+                    <div>
+                      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-weight:600;">${s.name}</span><span>${pct}%</span></div>
+                      <div class="progress-bar-wrap"><div class="progress-bar-fill ${color}" style="width:${pct}%;"></div></div>
+                    </div>`;
+            }).join('')}
+                </div>
+              </div>` : '<p class="text-muted mt-3">Add subjects to see progress charts.</p>'}
+            </div>`;
+            // Init charts after render
+            setTimeout(() => {
+                initProgressChart(labels, progressData);
+                initDailyChart(last7Days);
+            }, 100);
+        }
+
+        function initProgressChart(labels, data) {
+            const canvas = document.getElementById('progressChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (canvas._chart) canvas._chart.destroy();
+            canvas._chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Progress %', data, backgroundColor: data.map(d => d >= 70 ?
+                            'rgba(16,185,129,0.7)' : d >= 35 ? 'rgba(245,158,11,0.7)' :
+                                'rgba(239,68,68,0.7)'), borderColor: data.map(d => d >= 70 ? '#10b981' : d >= 35 ?
+                                    '#f59e0b' : '#ef4444'), borderWidth: 2, borderRadius: 8, borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#a0aec0' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a0aec0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initDailyChart(data) {
+            const canvas = document.getElementById('dailyChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (canvas._chart) canvas._chart.destroy();
+            canvas._chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.label),
+                    datasets: [{
+                        label: 'Minutes', data: data.map(d => d.minutes), borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99,102,241,0.2)', fill: true, tension: 0.4, pointRadius: 5,
+                        pointBackgroundColor: '#6366f1', pointBorderColor: '#fff', pointBorderWidth: 2,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#a0aec0' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a0aec0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ─── POMODORO ──────────────────────
+        function renderPomodoro(main) {
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header"><div><h1>🍅 Pomodoro Timer</h1><p class="subtitle">Stay focused with timed study sessions.</p></div></div>
+              <div class="card card-glow" style="max-width:550px;margin:0 auto;">
+                <div class="pomodoro-container">
+                  <div class="timer-mode-btns">
+                    <button class="timer-mode-btn active" onclick="setPomodoroMode('focus', this)">Focus (25m)</button>
+                    <button class="timer-mode-btn" onclick="setPomodoroMode('short', this)">Short Break (5m)</button>
+                    <button class="timer-mode-btn" onclick="setPomodoroMode('long', this)">Long Break (15m)</button>
+                  </div>
+                  <div class="timer-display" id="pomodoroDisplay">25:00</div>
+                  <div class="timer-controls">
+                    <button class="btn btn-primary btn-lg" id="pomodoroStartBtn" onclick="togglePomodoro()"><i class="fas fa-play"></i> Start</button>
+                    <button class="btn btn-secondary btn-lg" onclick="resetPomodoro()"><i class="fas fa-redo"></i> Reset</button>
+                  </div>
+                  <p class="text-muted mt-3" id="pomodoroStatus">Ready to focus!</p>
+                </div>
+              </div>
+            </div>`;
+            resetPomodoro();
+        }
+
+        let pomodoroInterval = null;
+        let pomodoroSeconds = 25 * 60;
+        let pomodoroRunning = false;
+        let pomodoroMode = 'focus';
+
+        function setPomodoroMode(mode, btn) {
+            pomodoroMode = mode;
+            document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            stopPomodoro();
+            if (mode === 'focus') pomodoroSeconds = 25 * 60;
+            else if (mode === 'short') pomodoroSeconds = 5 * 60;
+            else pomodoroSeconds = 15 * 60;
+            updatePomodoroDisplay();
+            document.getElementById('pomodoroStatus').textContent = mode === 'focus' ? 'Time to focus!' :
+                'Take a break!';
+        }
+
+        function togglePomodoro() {
+            if (pomodoroRunning) { stopPomodoro(); return; }
+            pomodoroRunning = true;
+            document.getElementById('pomodoroStartBtn').innerHTML = '<i class="fas fa-pause"></i> Pause';
+            document.getElementById('pomodoroStatus').textContent = pomodoroMode === 'focus' ? 'Focusing...' :
+                'Breaking...';
+            pomodoroInterval = setInterval(() => {
+                if (pomodoroSeconds <= 0) {
+                    stopPomodoro();
+                    showToast(pomodoroMode === 'focus' ?
+                        'Focus session complete! Take a break. 🎉' : 'Break over! Ready to focus? 🔔',
+                        'success');
+                    document.getElementById('pomodoroStatus').textContent = 'Completed!';
+                    // Play a sound-like visual cue
+                    const display = document.getElementById('pomodoroDisplay');
+                    if (display) {
+                        display.style.color = 'var(--success)';
+                        setTimeout(() => display.style.color = '', 2000);
+                    }
+                    return;
+                }
+                pomodoroSeconds--;
+                updatePomodoroDisplay();
+            }, 1000);
+        }
+
+        function stopPomodoro() {
+            pomodoroRunning = false;
+            clearInterval(pomodoroInterval);
+            document.getElementById('pomodoroStartBtn').innerHTML = '<i class="fas fa-play"></i> Start';
+        }
+
+        function resetPomodoro() {
+            stopPomodoro();
+            if (pomodoroMode === 'focus') pomodoroSeconds = 25 * 60;
+            else if (pomodoroMode === 'short') pomodoroSeconds = 5 * 60;
+            else pomodoroSeconds = 15 * 60;
+            updatePomodoroDisplay();
+            document.getElementById('pomodoroStatus').textContent = 'Ready!';
+        }
+
+        function updatePomodoroDisplay() {
+            const m = Math.floor(pomodoroSeconds / 60);
+            const s = pomodoroSeconds % 60;
+            const display = document.getElementById('pomodoroDisplay');
+            if (display) display.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // ─── REPORTS ───────────────────────
+        function renderReports(main) {
+            const userSubjects = store.subjects.filter(s => s.userEmail === store.currentUser?.email);
+            const logs = store.studyLogs.filter(l => l.userEmail === store.currentUser?.email);
+            const totalHours = logs.reduce((sum, l) => sum + (l.duration || 0), 0);
+            const totalCompleted = userSubjects.reduce((sum, s) => sum + (s.completedUnits || 0), 0);
+            const totalUnits = userSubjects.reduce((sum, s) => sum + (s.totalUnits || 0), 0);
+            const overallProgress = totalUnits > 0 ? Math.round((totalCompleted / totalUnits) * 100) : 0;
+            const streak = getStreakData();
+            const subjectBreakdown = userSubjects.map(s => ({
+                name: s.name,
+                progress: s.totalUnits > 0 ? Math.round((s.completedUnits || 0) / s.totalUnits * 100) : 0,
+                ai: calculateDifficultyScore(s),
+                hours: logs.filter(l => l.subject === s.name).reduce((sum, l) => sum + (l.duration || 0), 0) /
+                    60,
+            }));
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header"><div><h1>📄 Reports</h1><p class="subtitle">Comprehensive study analytics & summary.</p></div>
+                <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon accent"><i class="fas fa-book"></i></div><div class="stat-info"><div class="stat-value">${userSubjects.length}</div><div class="stat-label">Subjects</div></div></div>
+                <div class="stat-card"><div class="stat-icon success"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="stat-value">${overallProgress}%</div><div class="stat-label">Overall Progress</div></div></div>
+                <div class="stat-card"><div class="stat-icon warning"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="stat-value">${totalHours.toFixed(1)}h</div><div class="stat-label">Total Study</div></div></div>
+                <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-fire"></i></div><div class="stat-info"><div class="stat-value">${streak.streak} days</div><div class="stat-label">Best Streak</div></div></div>
+              </div>
+              <div class="card mt-3">
+                <h3 style="margin-bottom:14px;">Subject Report</h3>
+                <div class="table-container">
+                  <table>
+                    <thead><tr><th>Subject</th><th>Progress</th><th>AI Difficulty</th><th>Hours Studied</th><th>Status</th></tr></thead>
+                    <tbody>
+                      ${subjectBreakdown.map(s => `
+                        <tr>
+                          <td><strong>${s.name}</strong></td>
+                          <td>${s.progress}%</td>
+                          <td><span class="badge badge-${s.ai.color === 'success' ? 'easy' : s.ai.color === 'warning' ? 'medium' : 'hard'}">${s.ai.level}</span></td>
+                          <td>${s.hours.toFixed(1)}h</td>
+                          <td>${s.progress >= 80 ? '✅ On Track' : s.progress >= 40 ? '🟡 In Progress' : '🔴 Needs Attention'}</td>
+                        </tr>`).join('')}
+                      ${subjectBreakdown.length === 0 ? '<tr><td colspan="5" style="text-align:center;">No subjects to report.</td></tr>' : ''}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // ─── PROFILE ───────────────────────
+        function renderProfile(main) {
+            const user = store.currentUser;
+            const userSubjects = store.subjects.filter(s => s.userEmail === user?.email);
+            const logs = store.studyLogs.filter(l => l.userEmail === user?.email);
+            const totalHours = logs.reduce((sum, l) => sum + (l.duration || 0), 0);
+            main.innerHTML = `
+            <div class="fade-in">
+              <div class="page-header"><div><h1>👤 Profile</h1><p class="subtitle">Manage your account settings.</p></div></div>
+              <div class="grid-2">
+                <div class="card" style="text-align:center;">
+                  <div class="avatar" style="width:72px;height:72px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;margin:0 auto 12px;">${user?.name?.charAt(0)?.toUpperCase() || 'S'}</div>
+                  <h3>${user?.name || 'Student'}</h3>
+                  <p class="text-muted">${user?.email || ''}</p>
+                  <p class="text-muted">Member since ${user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</p>
+                </div>
+                <div class="card">
+                  <h3 style="margin-bottom:12px;">Account Stats</h3>
+                  <p><strong>Subjects:</strong> ${userSubjects.length}</p>
+                  <p><strong>Total Study Time:</strong> ${totalHours.toFixed(1)} hours</p>
+                  <p><strong>Study Sessions:</strong> ${logs.length}</p>
+                  <p><strong>Streak:</strong> ${getStreakData().streak} days</p>
+                  <button class="btn btn-danger mt-3" onclick="if(confirm('Delete all your data? This cannot be undone.')){store.subjects=store.subjects.filter(s=>s.userEmail!==store.currentUser.email);store.studyLogs=store.studyLogs.filter(l=>l.userEmail!==store.currentUser.email);saveData();showToast('Data cleared.','info');renderPage('profile');}">
+                    <i class="fas fa-trash"></i> Clear My Data
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // ============ INITIALIZATION ============
+        function init() {
+            // Handle hash navigation
+            window.addEventListener('hashchange', () => {
+                const page = window.location.hash.replace('#', '') || 'dashboard';
+                if (store.currentUser || page === 'login') navigate(page);
+                else renderAuthPage('login');
+            });
+            // Initial load
+            const hash = window.location.hash.replace('#', '');
+            if (hash && hash !== 'login') store.currentPage = hash;
+            checkAuth();
+            // Click outside modal to close
+            document.getElementById('modalOverlay').addEventListener('click', function (e) {
+                if (e.target === this) closeModal();
+            });
+            // Keyboard shortcut for modal close
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeModal();
+            });
+        }
+
+        // Run on load
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Handle sidebar link clicks
+        document.querySelectorAll('.sidebar-nav a').forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const page = this.getAttribute('data-page');
+                window.location.hash = page;
+                navigate(page);
+            });
+        });
+
+        console.log('🚀 AI Smart Study Planner initialized!');
+        console.log('📚 Features: AI Study Plans | Streak Tracking | Pomodoro Timer | Progress Charts | Reports');
+        console.log('👩‍💻 Built with Python Flask-inspired architecture — frontend demo ready!');
+    </script>
+</body>
+
+</html>
